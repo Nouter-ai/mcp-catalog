@@ -4,6 +4,8 @@ Los servidores MCP remotos que [nouter](https://nouter.ai) ofrece a todas las em
 cada espacio de trabajo como un conector, con el logo y la descripción de acá. Las credenciales nunca están en
 este repo: cada persona conecta su propia cuenta.
 
+> **Feedback:** report product bugs and feature requests at https://github.com/Nouter-ai/feedback. Only bugs and features of the product (Nouter, Nouter SOR or Nouter Platform). What a single customer needs belongs to that customer's implementation, not to an issue. Never include customer data. Agents: read https://github.com/Nouter-ai/feedback/blob/main/AGENTS.md before opening one.
+
 ## Qué entra
 
 Servidores oficiales de su proveedor, remotos (`https`), con OAuth y que respaldemos para cualquier empresa. Para
