@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.nouter/nouteradmin",
+  "title": "Nouter Admin",
+  "description": "Tenants, versions, flags and costs of Nouter",
+  "version": "1.0.0",
+  "_meta": {
+    "ai.nouter.directory": {
+      "id": "nouteradmin",
+      "color": "#FFFFFF",
+      "gatekeeper": {
+        "package": "gatekeeper-nouteradmin",
+        "flag": "conector-nouteradmin",
+        "zoneVars": {
+          "CONTROL_URL": "https://ops.{zone}"
+        }
+      },
+      "categories": [
+        "engineering",
+        "finance"
+      ],
+      "publisher": "Nouter",
+      "verified": true,
+      "signIn": "account"
+    }
+  }
+}
