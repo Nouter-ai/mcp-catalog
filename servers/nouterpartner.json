@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.nouter/nouterpartner",
+  "title": "Nouter Partner",
+  "description": "Your partner's clients, spaces and requests",
+  "version": "1.0.0",
+  "_meta": {
+    "ai.nouter.directory": {
+      "id": "nouterpartner",
+      "color": "#FFFFFF",
+      "gatekeeper": {
+        "package": "gatekeeper-nouterpartner",
+        "flag": "conector-nouterpartner"
+      },
+      "categories": [
+        "engineering",
+        "finance"
+      ],
+      "publisher": "Nouter",
+      "verified": true,
+      "signIn": "account"
+    }
+  }
+}
