@@ -92,6 +92,19 @@ test("el índice: las 26, con tipo, categorías, added y logo; el nativo sin des
   assert.equal(idx.featured[0].id, "sales-essentials");
 });
 
+test("la descripción larga de un nativo va en _meta: el description del índice ya no repite el tagline", async () => {
+  const idx = await buildDirectory(root, "v14", () => "2026-01-01T00:00:00Z");
+  const google = idx.entries.find((e) => e.id === "google")!;
+  assert.equal(google.tagline, "Gmail, Calendar, Tasks, Drive, Docs, Sheets and Slides");
+  assert.ok(google.description.startsWith("Connect your Google account to give Cloudflare OS access to Gmail,"));
+  assert.equal(google.description, JSON.parse(await readFile(new URL("../servers/google.json", import.meta.url), "utf8"))
+    ._meta["ai.nouter.directory"].description);
+  for (const id of ["google", "slack", "github"]) {
+    const e = idx.entries.find((x) => x.id === id)!;
+    assert.notEqual(e.description, e.tagline, id);
+  }
+});
+
 test("un destacado que nombra un id que no existe, repite una colección o deja un título vacío falla", () => {
   assert.match(checkFeatured({ collections: [{ id: "a", title: "A", subtitle: "s", items: ["nada"] }] }, new Map([["notion", {}]])).join(), /items/);
   assert.match(checkFeatured({ collections: [{ id: "a", title: "", subtitle: "s", items: ["notion"] }] }, new Map([["notion", {}]])).join(), /title/);

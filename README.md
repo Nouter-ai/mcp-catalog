@@ -23,7 +23,9 @@ publicada que fija `schema/vendor/` (`2025-12-11`), con lo de nouter bajo `_meta
   app OAuth esté, `_meta` lleva `nativeGatekeeper: "gatekeeper-<id>"`.
 - **Gatekeeper nativo del OS:** sin `remotes`, con `_meta["ai.nouter.directory"].gatekeeper`: el paquete (`gatekeeper-<id>`),
   los ajustes que carga el admin (lo que el gatekeeper declara en su `deploy-inputs.json`), la app de nouter por el relay, el
-  flag y las variables de zona. `offered: false` lo deja en el catálogo sin ofrecerlo.
+  flag y las variables de zona. `offered: false` lo deja en el catálogo sin ofrecerlo. `description` del `server.json` es el
+  tagline (hasta 60); si el conector tiene descripción larga (hasta 2000, como en el índice del Directory), va en
+  `_meta["ai.nouter.directory"].description`.
 
 Las dos clases llevan además los datos de la vidriera de Discover, bajo `_meta["ai.nouter.directory"]`: `categories`
 (1 a 3 temas de `schema/categories.json`, el primero es el principal), `publisher` («Google»), `verified` y `signIn`

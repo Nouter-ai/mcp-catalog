@@ -104,8 +104,8 @@ export async function buildDirectory(dir: string, version: string, addedOf: (pat
     const g = native ? (m as NativeServerJson["_meta"][string]).gatekeeper : undefined;
     byId.set(m.id, {
       id: m.id, type: "connector", name: raw.title, tagline: raw.description,
-      // Un nativo no tiene descripción larga: su descripción es el tagline.
-      description: native ? raw.description : (m as ServerJson["_meta"][string]).description,
+      // Un nativo puede traer su descripción larga en _meta; si no, su descripción es el tagline.
+      description: native ? ((m as NativeServerJson["_meta"][string]).description ?? raw.description) : (m as ServerJson["_meta"][string]).description,
       publisher: m.publisher!, verified: m.verified!, categories: m.categories!, added: baseline[m.id] ? new Date(baseline[m.id]).toISOString() : addedOf(`servers/${f}`),
       logo: await readLogo(dir, m.id), ...(g?.flag ? { flag: g.flag } : {}), ...(g?.offered === false ? { offered: false } : {}),
       connector: { kind: native ? "native" : "mcp", signIn: m.signIn! },
