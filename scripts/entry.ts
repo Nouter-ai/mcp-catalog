@@ -18,8 +18,63 @@ export const RESERVED = ["context", "scheduler", "mcp", "mcp-portal", "websearch
   "eset", "hexnode", "control", "delivery"] as const;
 
 const KEYS = new Set(["id", "registry", "url", "name", "landing", "color", "tagline", "description", "settings", "trustedLogin"]);
-const BLOCKED = [/^localhost$/i, /\.localhost$/i, /^127\./, /^0\./, /^10\./, /^192\.168\./, /^172\.(1[6-9]|2[0-9]|3[01])\./,
-  /^169\.254\./, /^\[?::1\]?$/, /^\[?f[cd][0-9a-f]{2}:/i, /^metadata\./i, /\.internal$/i];
+// La regla de host de E614 (Nouter-ai/nouter, docs/nouter/trabajo/netsuite-gap-minors.md, NGM1 y NGM5): la misma que
+// yunta-control en src/mcp-host.ts; la batería de casos vive en scripts/host-cases.json, copiada con su commit.
+const esIPv4 = (host: string): number[] | null => {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (!m) return null;
+  const partes = m.slice(1).map(Number);
+  return partes.every((n) => n <= 255) ? partes : null;
+};
+
+const ipv4NoPublica = ([a, b]: readonly number[]): boolean =>
+  a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b! >= 16 && b! <= 31)
+  || (a === 192 && b === 168) || (a === 100 && b! >= 64 && b! <= 127) || (a === 192 && b === 0)
+  || (a === 198 && (b === 18 || b === 19)) || a! >= 224;
+
+function ipv6Groups(raw: string): number[] | null {
+  if (!raw.includes(":") || raw.includes("%")) return null;
+  const partes = raw.split("::");
+  if (partes.length > 2) return null;
+  const izq = partes[0] ? partes[0].split(":") : [];
+  const der = partes.length === 2 && partes[1] ? partes[1].split(":") : [];
+  const nums = (xs: string[]) => xs.map((g) => /^[0-9a-f]{1,4}$/i.test(g) ? parseInt(g, 16) : NaN);
+  const a = nums(izq), b = nums(der);
+  if (a.some(Number.isNaN) || b.some(Number.isNaN)) return null;
+  if (partes.length === 1) return a.length === 8 ? a : null;
+  const ceros = 8 - a.length - b.length;
+  if (ceros < 1) return null;
+  return [...a, ...Array<number>(ceros).fill(0), ...b];
+}
+
+function ipv6NoPublica(host: string): boolean {
+  const g = ipv6Groups(host);
+  if (!g) return true;
+  if (g.every((x) => x === 0)) return true;
+  if (g.slice(0, 7).every((x) => x === 0) && g[7] === 1) return true;
+  if ((g[0]! & 0xffc0) === 0xfe80) return true;
+  if ((g[0]! & 0xfe00) === 0xfc00) return true;
+  if ((g[0]! & 0xff00) === 0xff00) return true;
+  const ultima = () => ipv4NoPublica([g[6]! >> 8, g[6]! & 255, g[7]! >> 8, g[7]! & 255]);
+  if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return ultima();
+  if (g.slice(0, 6).every((x) => x === 0)) return ultima();
+  if (g.slice(0, 4).every((x) => x === 0) && g[4] === 0xffff && g[5] === 0) return ultima();
+  return false;
+}
+
+const nombreProhibido = (host: string): boolean =>
+  host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")
+  || host.endsWith(".home.arpa") || host === "metadata" || host.startsWith("metadata.") || host === "instance-data";
+
+export function hostNoPublico(hostname: string): boolean {
+  let host = hostname.toLowerCase();
+  if (host.startsWith("[") && host.endsWith("]")) host = host.slice(1, -1);
+  if (host.includes(":")) return ipv6NoPublica(host);
+  if (host.endsWith(".")) host = host.slice(0, -1);
+  if (!host || host.startsWith(".") || host.endsWith(".") || host.includes("..")) return true;
+  const v4 = esIPv4(host);
+  return v4 ? ipv4NoPublica(v4) : nombreProhibido(host);
+}
 
 export function checkUrl(url: string): string | null {
   let u: URL;
@@ -27,7 +82,8 @@ export function checkUrl(url: string): string | null {
   if (u.protocol !== "https:") return "url: tiene que ser https";
   if (u.username || u.password) return "url: no puede llevar credenciales";
   if (u.hash) return "url: no puede llevar fragmento";
-  if (BLOCKED.some((p) => p.test(u.hostname))) return "url: el host es privado";
+  if (u.port !== "") return "url: no puede llevar puerto";
+  if (hostNoPublico(u.hostname)) return "url: el host es privado";
   return null;
 }
 
@@ -42,9 +98,10 @@ function holeError(url: string): string | null {
   if (!holes.length) return null;
   if (holes.length > 1) return "url: un solo hueco {campo}";
   if (!/^[a-zA-Z]{1,30}$/.test(holes[0])) return "url: el hueco es {campo}, letras hasta 30";
-  // Solo la primera etiqueta completa del host, con un dominio fijo detrás: el valor del admin no elige el proveedor.
-  if (!/^https:\/\/\{[a-zA-Z]{1,30}\}\.[^/?#{}]+\.[^/?#{}]+(?:[/?][^{}]*)?$/.test(url)) {
-    return "url: el hueco va como primera etiqueta del host (https://{campo}.dominio.com/...)";
+  // Solo la primera etiqueta completa del host, con al menos dos etiquetas no vacías detrás, sin puerto ni punto final:
+  // el valor del admin no elige el proveedor y la forma no puede colar una etiqueta vacía ni un puerto.
+  if (!/^https:\/\/\{[a-zA-Z]{1,30}\}\.[^/?#{}.:]+(?:\.[^/?#{}.:]+)+(?:[/?][^{}]*)?$/.test(url)) {
+    return "url: el hueco va como primera etiqueta del host (https://{campo}.dominio.com/...), sin etiquetas vacías, punto final ni puerto";
   }
   return null;
 }

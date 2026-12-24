@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { checkEntry, checkUrl, urlHoles } from "./entry.ts";
 
 const base = {
@@ -144,4 +145,38 @@ test("un ajuste fills no lleva variable ni secret, y solo llena la url", () => {
 test("la URL con el hueco de ejemplo sigue las reglas de siempre", () => {
   assert.notDeepEqual(checkEntry(nsCon({ url: "http://{accountId}.netsuite.com/mcp" })), []);
   assert.notDeepEqual(checkEntry(nsCon({ url: "https://{accountId}.internal/mcp" })), []);
+});
+
+// La batería única de E614 (docs/nouter/trabajo/netsuite-gap-minors.md, NGM4): copia de la de la raíz con el commit del
+// que salió. Si una entrada nueva de la raíz cambia un caso, se actualiza esta copia y su commit.
+const casos = JSON.parse(readFileSync(new URL("./host-cases.json", import.meta.url), "utf8")) as {
+  source: { repo: string; stage?: string; commit: string };
+  urls: Array<{ url: string; rule: "accept" | "reject"; catalog?: "accept" | "reject"; fork: "accept" | "reject"; forkNote?: string }>;
+  holes: Array<{ url: string; accept: boolean; note?: string }>;
+};
+
+test("la copia de la batería anota el commit de Nouter del que salió", () => {
+  assert.equal(casos.source.repo, "Nouter-ai/nouter");
+  assert.match(casos.source.commit, /^[0-9a-f]{40}$/);
+});
+
+test("checkUrl sigue la batería común de E614", () => {
+  for (const c of casos.urls) {
+    const esperado = c.catalog ?? c.rule;
+    assert.equal(checkUrl(c.url) === null ? "accept" : "reject", esperado, c.url);
+  }
+});
+
+test("cada diferencia con el fork tiene su nota", () => {
+  for (const c of casos.urls) {
+    if (c.fork !== c.rule) assert.ok(c.forkNote && c.forkNote.length > 0, c.url);
+  }
+});
+
+test("el hueco y sus ajustes siguen la batería común", () => {
+  for (const h of casos.holes) {
+    const holes = urlHoles(h.url);
+    const settings = holes.filter((f) => /^[a-zA-Z]{1,30}$/.test(f)).map((field) => ({ field, fills: "url" }));
+    assert.equal(checkEntry(con({ url: h.url, settings })).length === 0, h.accept, h.url);
+  }
 });

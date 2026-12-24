@@ -1,0 +1,323 @@
+{
+  "source": {
+    "repo": "Nouter-ai/nouter",
+    "stage": "E614",
+    "commit": "f5a774c00e41daf51d8641b39b429a074da0b131"
+  },
+  "urls": [
+    {
+      "url": "https://mcp.example.com/mcp",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "https://example.com/",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "https://mcp.example.com./mcp",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "https://mcp.example.com:8443/mcp",
+      "rule": "accept",
+      "catalog": "reject",
+      "fork": "accept"
+    },
+    {
+      "url": "https://mcp.stripe.com/",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "http://mcp.example.com/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://user:pass@mcp.example.com/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://mcp.example.com/mcp#a",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork borra el fragmento y acepta; la regla lo rechaza (sin fragmento)."
+    },
+    {
+      "url": "https://localhost/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://localhost./mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no recorta el punto final y su patrón anclado no lo ve; la regla normaliza el host y lo rechaza (NGM1)."
+    },
+    {
+      "url": "https://LOCALHOST/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://foo.localhost/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://foo.localhost./mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no recorta el punto final; la regla normaliza el host y lo rechaza (NGM1)."
+    },
+    {
+      "url": "https://foo.local/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista .local; la regla sigue el modelo de otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://foo.internal/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://foo.internal./mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no recorta el punto final; la regla normaliza el host y lo rechaza (NGM1)."
+    },
+    {
+      "url": "https://foo.home.arpa/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista .home.arpa; la regla sigue el modelo de otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://metadata/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork solo bloquea metadata.*; la regla también bloquea metadata exacto (NGM1)."
+    },
+    {
+      "url": "https://metadata./mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://metadata.google.internal/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://instance-data/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista instance-data; la regla sigue el modelo de otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://foo..bar/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no rechaza etiquetas vacías; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://127.0.0.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://10.0.0.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://192.168.1.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://169.254.169.254/latest",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://172.16.0.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://100.64.0.1/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista el rango CGNAT 100.64/10; la regla sigue otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://192.0.2.1/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista 192.0.0.0/24; la regla sigue otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://198.18.0.1/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista 198.18/15; la regla sigue otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://224.0.0.1/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no lista 224/4; la regla sigue otlp/settings.ts (NGM1)."
+    },
+    {
+      "url": "https://2130706433/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://0x7f000001/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://0177.0.0.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://0x7f.0.0.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://127.1/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://8.8.8.8/mcp",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "https://[::1]/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://[::]/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no cubre la IPv6 no especificada; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://[fe80::1]/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no cubre link-local fe80::/10; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://[fc00::1]/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://[fd12:3456::1]/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://[ff02::1]/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no cubre multicast ff00::/8; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://[::ffff:127.0.0.1]/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://[::ffff:10.0.0.1]/mcp",
+      "rule": "reject",
+      "fork": "reject"
+    },
+    {
+      "url": "https://[::ffff:8.8.8.8]/mcp",
+      "rule": "accept",
+      "fork": "accept"
+    },
+    {
+      "url": "https://[::7f00:1]/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no cubre la forma compatible de IPv4 en IPv6; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://[::ffff:0:7f00:1]/mcp",
+      "rule": "reject",
+      "fork": "accept",
+      "forkNote": "El fork no cubre la forma traducida de IPv4 en IPv6; la regla sí (NGM1)."
+    },
+    {
+      "url": "https://[::ffff:0:808:808]/mcp",
+      "rule": "accept",
+      "fork": "accept"
+    }
+  ],
+  "holes": [
+    {
+      "url": "https://{accountId}.suitetalk.api.netsuite.com/services/mcp/v1/all",
+      "accept": true
+    },
+    {
+      "url": "https://{campo}.dominio.com/mcp",
+      "accept": true
+    },
+    {
+      "url": "https://{campo}.a..b/mcp",
+      "accept": false,
+      "note": "Etiqueta vacía."
+    },
+    {
+      "url": "https://{campo}.dominio.com./mcp",
+      "accept": false,
+      "note": "Punto final."
+    },
+    {
+      "url": "https://{campo}.dominio.com:8443/mcp",
+      "accept": false,
+      "note": "Puerto."
+    },
+    {
+      "url": "https://{campo}.com/mcp",
+      "accept": false,
+      "note": "Una sola etiqueta detrás del hueco."
+    },
+    {
+      "url": "https://x.{campo}.dominio.com/mcp",
+      "accept": false,
+      "note": "El hueco no es la primera etiqueta."
+    },
+    {
+      "url": "https://{campo}.dominio.com/{campo}",
+      "accept": false,
+      "note": "Hueco fuera del host."
+    },
+    {
+      "url": "http://{campo}.dominio.com/mcp",
+      "accept": false,
+      "note": "No es https."
+    },
+    {
+      "url": "https://{campo}.dominio.com/mcp#x",
+      "accept": false,
+      "note": "Fragmento."
+    }
+  ]
+}
