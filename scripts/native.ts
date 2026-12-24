@@ -10,6 +10,8 @@ import { NS, SCHEMA_URL } from "./server-json.ts";
 export interface TenantSetting { field: string; variable: string; secret?: boolean; into?: "vars" | "secrets"; optional?: boolean }
 export interface NativeEntry {
   id: string; pkg: string; name: string; tagline: string; color: string; landing?: string;
+  /** La descripción larga del Directory (hasta 2000, el tope del índice): el `description` del server.json es el tagline. */
+  description?: string;
   relay?: boolean; secrets?: Record<string, string>; settings?: TenantSetting[]; flag?: string;
   zoneVars?: Record<string, string>;
   // Está en el Directory pero todavía no se ofrece (por ejemplo, Email necesita Email Routing en el dominio del tenant).
@@ -19,7 +21,7 @@ interface GatekeeperMeta { package: string; relay?: boolean; secrets?: Record<st
   zoneVars?: Record<string, string>; offered?: false }
 export interface NativeServerJson {
   $schema: string; name: string; title: string; description: string; version: string;
-  _meta: Record<string, { id: string; color: string; landing?: string; gatekeeper: GatekeeperMeta } & Partial<DirectoryMeta>>;
+  _meta: Record<string, { id: string; description?: string; color: string; landing?: string; gatekeeper: GatekeeperMeta } & Partial<DirectoryMeta>>;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -30,12 +32,14 @@ export function toNativeServerJson(n: NativeEntry, version = "1.0.0", directory?
     ...(n.settings ? { settings: n.settings } : {}), ...(n.flag ? { flag: n.flag } : {}), ...(n.zoneVars ? { zoneVars: n.zoneVars } : {}),
     ...(n.offered === false ? { offered: false as const } : {}) };
   return { $schema: SCHEMA_URL, name: `ai.nouter/${n.id}`, title: n.name, description: n.tagline, version,
-    _meta: { [NS]: { id: n.id, color: n.color, ...(n.landing ? { landing: n.landing } : {}), gatekeeper: g, ...directory } } };
+    _meta: { [NS]: { id: n.id, ...(n.description !== undefined ? { description: n.description } : {}), color: n.color,
+      ...(n.landing ? { landing: n.landing } : {}), gatekeeper: g, ...directory } } };
 }
 
 export function toNative(s: NativeServerJson): NativeEntry {
   const m = s._meta[NS], g = m.gatekeeper;
   return { id: m.id, pkg: g.package, name: s.title, tagline: s.description, color: m.color, ...(m.landing ? { landing: m.landing } : {}),
+    ...(m.description !== undefined ? { description: m.description } : {}),
     ...(g.relay ? { relay: true } : {}), ...(g.secrets ? { secrets: g.secrets } : {}), ...(g.settings ? { settings: g.settings } : {}),
     ...(g.flag ? { flag: g.flag } : {}), ...(g.zoneVars ? { zoneVars: g.zoneVars } : {}), ...(g.offered === false ? { offered: false as const } : {}) };
 }
@@ -108,7 +112,8 @@ export function checkNativeServerJson(raw: unknown): string[] {
   if (Object.keys(m).join() !== NS) errors.push(`_meta: solo la clave ${NS}`);
   if (typeof n.color !== "string" || !/^#[0-9A-F]{6}$/.test(n.color)) errors.push("_meta: color #RRGGBB en mayúsculas");
   if (n.landing !== undefined && !str(n.landing, 1, 80)) errors.push("_meta: landing hasta 80");
-  errors.push(...directoryMetaErrors(n, ["id", "color", "landing", "gatekeeper", "categories", "publisher", "verified", "signIn"]));
+  if (n.description !== undefined && !str(n.description, 1, 2000)) errors.push("_meta: description: la descripción larga, de 1 a 2000 caracteres");
+  errors.push(...directoryMetaErrors(n, ["id", "description", "color", "landing", "gatekeeper", "categories", "publisher", "verified", "signIn"]));
   if (!isObj(n.gatekeeper)) errors.push("_meta: gatekeeper"); else errors.push(...checkGatekeeper(id, n.gatekeeper));
   return errors;
 }

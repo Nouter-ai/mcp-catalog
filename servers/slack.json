@@ -7,6 +7,7 @@
   "_meta": {
     "ai.nouter.directory": {
       "id": "slack",
+      "description": "Connect your Slack account to give Cloudflare OS access to the workspaces, channels, direct messages, and threads you can see. Build agents that summarize conversations, monitor channels, search your Slack history, and post, reply, or react as you, with your approval for each write.",
       "color": "#FFFFFF",
       "landing": "Slack, con la app de tu empresa",
       "gatekeeper": {

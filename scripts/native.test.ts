@@ -41,6 +41,18 @@ test("las nativas válidas no dan errores", () => {
   for (const n of [slack, github, control]) assert.deepEqual(checkServerJson(toNativeServerJson(n)), [], n.id);
 });
 
+test("una nativa puede declarar la descripción larga en _meta, distinta del tagline", () => {
+  const larga = "Connect your Slack account to read the channels you see and post with your approval.";
+  const s = toNativeServerJson({ ...slack, description: larga }) as any;
+  assert.equal(s.description, "Channels, messages and search", "el description del server.json sigue siendo el tagline");
+  assert.equal(s._meta["ai.nouter.directory"].description, larga);
+  assert.deepEqual(checkServerJson(s), []);
+  assert.deepEqual(toNative(s), { ...slack, description: larga });
+  assert.equal("description" in toNativeServerJson(slack)._meta["ai.nouter.directory"], false, "sin descripción larga no se escribe");
+  falla(con({ ...slack, description: "" }, () => {}), /description/);
+  falla(con({ ...slack, description: "x".repeat(2001) }, () => {}), /description/);
+});
+
 test("el paquete es gatekeeper-<id>, y mcp-portal puede llevar el prefijo reservado a los MCP propios", () => {
   falla(con(slack, (s) => { s._meta["ai.nouter.directory"].gatekeeper.package = "gatekeeper-otro"; }), /package/);
   assert.deepEqual(checkServerJson(toNativeServerJson({ ...control, id: "mcp-portal", pkg: "gatekeeper-mcp-portal" })), []);

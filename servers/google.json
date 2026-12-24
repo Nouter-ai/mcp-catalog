@@ -7,6 +7,7 @@
   "_meta": {
     "ai.nouter.directory": {
       "id": "google",
+      "description": "Connect your Google account to give Cloudflare OS access to Gmail, Google Docs, Google Sheets, Google Slides, Google Drive, Google Calendar, Google Tasks, Google Chat, and BigQuery. Build agents that triage email, draft and edit documents, spreadsheets and presentations, search Drive and read its Docs, Sheets, Slides, PDFs and other files, find focus time, schedule meetings, organize task lists, follow and post to Chat conversations, or run analytics queries on your data.",
       "color": "#FFFFFF",
       "landing": "Google (Gmail, Calendar, Tasks, Docs, Sheets, Slides), con la app de tu empresa",
       "gatekeeper": {
