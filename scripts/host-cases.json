@@ -1,0 +1,246 @@
+{
+  "urls": [
+    {
+      "url": "https://mcp.example.com/mcp",
+      "accept": true
+    },
+    {
+      "url": "https://example.com/",
+      "accept": true
+    },
+    {
+      "url": "https://mcp.example.com./mcp",
+      "accept": true
+    },
+    {
+      "url": "https://mcp.example.com:8443/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://mcp.stripe.com/",
+      "accept": true
+    },
+    {
+      "url": "http://mcp.example.com/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://user:pass@mcp.example.com/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://mcp.example.com/mcp#a",
+      "accept": false
+    },
+    {
+      "url": "https://localhost/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://localhost./mcp",
+      "accept": false
+    },
+    {
+      "url": "https://LOCALHOST/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.localhost/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.localhost./mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.local/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.internal/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.internal./mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo.home.arpa/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://metadata/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://metadata./mcp",
+      "accept": false
+    },
+    {
+      "url": "https://metadata.google.internal/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://instance-data/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://foo..bar/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://127.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://10.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://192.168.1.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://169.254.169.254/latest",
+      "accept": false
+    },
+    {
+      "url": "https://172.16.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://100.64.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://192.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://192.0.2.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://198.18.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://224.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://2130706433/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://0x7f000001/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://0177.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://0x7f.0.0.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://127.1/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://8.8.8.8/mcp",
+      "accept": true
+    },
+    {
+      "url": "https://[::1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[fe80::1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[fc00::1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[fd12:3456::1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[ff02::1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::ffff:127.0.0.1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::ffff:10.0.0.1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::ffff:8.8.8.8]/mcp",
+      "accept": true
+    },
+    {
+      "url": "https://[::7f00:1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::ffff:0:7f00:1]/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://[::ffff:0:808:808]/mcp",
+      "accept": true
+    }
+  ],
+  "holes": [
+    {
+      "url": "https://{accountId}.suitetalk.api.netsuite.com/services/mcp/v1/all",
+      "accept": true
+    },
+    {
+      "url": "https://{campo}.dominio.com/mcp",
+      "accept": true
+    },
+    {
+      "url": "https://{campo}.a..b/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://{campo}.dominio.com./mcp",
+      "accept": false
+    },
+    {
+      "url": "https://{campo}.dominio.com:8443/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://{campo}.com/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://x.{campo}.dominio.com/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://{campo}.dominio.com/{campo}",
+      "accept": false
+    },
+    {
+      "url": "http://{campo}.dominio.com/mcp",
+      "accept": false
+    },
+    {
+      "url": "https://{campo}.dominio.com/mcp#x",
+      "accept": false
+    }
+  ]
+}
