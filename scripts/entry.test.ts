@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { checkEntry, checkUrl, urlHoles } from "./entry.ts";
 
 const base = {
@@ -144,4 +145,24 @@ test("un ajuste fills no lleva variable ni secret, y solo llena la url", () => {
 test("la URL con el hueco de ejemplo sigue las reglas de siempre", () => {
   assert.notDeepEqual(checkEntry(nsCon({ url: "http://{accountId}.netsuite.com/mcp" })), []);
   assert.notDeepEqual(checkEntry(nsCon({ url: "https://{accountId}.internal/mcp" })), []);
+});
+
+// La batería de casos de URL y de hueco: cada caso dice si la regla del catálogo lo acepta.
+const casos = JSON.parse(readFileSync(new URL("./host-cases.json", import.meta.url), "utf8")) as {
+  urls: Array<{ url: string; accept: boolean }>;
+  holes: Array<{ url: string; accept: boolean }>;
+};
+
+test("checkUrl sigue la batería de casos de URL", () => {
+  for (const c of casos.urls) {
+    assert.equal(checkUrl(c.url) === null, c.accept, c.url);
+  }
+});
+
+test("el hueco y sus ajustes siguen la batería de casos", () => {
+  for (const h of casos.holes) {
+    const holes = urlHoles(h.url);
+    const settings = holes.filter((f) => /^[a-zA-Z]{1,30}$/.test(f)).map((field) => ({ field, fills: "url" }));
+    assert.equal(checkEntry(con({ url: h.url, settings })).length === 0, h.accept, h.url);
+  }
 });
